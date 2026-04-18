@@ -215,5 +215,12 @@ scripts/install_ngspice_ubuntu.sh
 目前狀態補充：
 
 - 第一版 netlist 與執行腳本已建立
-- 本機尚未安裝 `ngspice`，所以模擬驗證尚未完成
-- 已提供 Ubuntu / Debian 安裝腳本，待具備 `sudo` 權限後可執行
+- `ngspice` 已安裝，第一輪 batch simulation 已完成
+- `smoke_voltage_follower.cir` 可正常執行
+- `ota_core.cir` 可正常執行
+- `ota_buffer_tb.cir` 已修正浮接偏壓問題，現在可完成 `.op`、`.ac`、`.tran`
+- 目前 `ota_buffer_tb.cir` 仍屬 MVP 狀態
+  - DC tracking 尚有誤差
+  - 閉環增益尚未逼近理想 `0 dB`
+  - 後續仍需做尺寸、偏壓、補償與負載調整
+- 已提供 Ubuntu / Debian 安裝腳本，供新環境 bootstrap 使用

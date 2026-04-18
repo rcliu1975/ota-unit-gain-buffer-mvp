@@ -5,21 +5,21 @@
 .param WN=20u
 .param WP=40u
 .param LCH=1u
-.param IBIAS=50u
+.param VBIAS=0.9
 
-.subckt ota5 inp inn out vdd 0 params: WN=20u WP=40u LCH=1u IB=50u
-M1 out inp ns 0 nmos L={LCH} W={WN}
-M2 x   inn ns 0 nmos L={LCH} W={WN}
-M3 out x   vdd vdd pmos L={LCH} W={WP}
-M4 x   x   vdd vdd pmos L={LCH} W={WP}
-M5 ns  nb  0   0   nmos L={LCH} W={WN}
-IB1 vdd nb dc {IB}
+.subckt ota5 inp inn out vbias vdd 0 params: WN=20u WP=40u LCH=1u
+M1 x   inp ns 0 nmos L={LCH} W={WN}
+M2 out inn ns 0 nmos L={LCH} W={WN}
+M3 x   x   vdd vdd pmos L={LCH} W={WP}
+M4 out x   vdd vdd pmos L={LCH} W={WP}
+M5 ns  vbias 0   0   nmos L={LCH} W={WN}
 .ends ota5
 
 VDD vdd 0 3.3
+VBIAS vbias 0 {VBIAS}
 VIN in 0 dc 1.2 ac 1 sin(1.2 0.15 20k)
 
-XOTA in out out vdd 0 ota5 params: WN={WN} WP={WP} LCH={LCH} IB={IBIAS}
+XOTA in out out vbias vdd 0 ota5 params: WN={WN} WP={WP} LCH={LCH}
 
 RLOAD out 0 20k
 CLOAD out 0 2p
@@ -37,9 +37,11 @@ meas ac gain_1k find vdb(out) at=1k
 meas ac gain_1meg find vdb(out) at=1meg
 
 tran 0.05us 250us
-meas tran err_final param='v(in)-v(out)'
+let verr = v(in)-v(out)
+meas tran err_final find verr at=250us
 meas tran vout_max max v(out)
 meas tran vout_min min v(out)
+meas tran vout_final find v(out) at=250us
 write results/ota_buffer_tb.raw
 quit
 .endc

@@ -61,8 +61,31 @@
 ### [TAG:M1] 本機驗證狀態
 
 - 已嘗試執行 `scripts/run_ngspice.sh smoke`
-- 本機目前缺少 `ngspice`
-- 因此第一輪 batch simulation 尚未完成
+- 原先本機缺少 `ngspice`
+- 後續已完成安裝
+
+### [TAG:M1] 第一輪 batch simulation 驗證
+
+- `scripts/run_ngspice.sh smoke`
+  - 已成功執行
+- `scripts/run_ngspice.sh ota_core`
+  - 已成功執行
+- `scripts/run_ngspice.sh ota_buffer`
+  - 初版因偏壓節點浮接導致 AC 失敗
+  - 已修正為固定 `vbias` 偏壓
+  - 已改成較合理的 current-mirror load OTA 拓樸
+  - 修正後可完成 `.op`、`.ac`、`.tran`
+
+### [TAG:M1] 第一輪結果摘要
+
+- `smoke_voltage_follower.cir`
+  - smoke test flow 可正常運作
+- `ota_core.cir`
+  - 可完成基本 operating point 與 AC 分析
+- `ota_buffer_tb.cir`
+  - 已形成有效閉環
+  - 但尚未達到理想 unity-gain buffer 行為
+  - 目前仍需後續調整尺寸、偏壓與可能的補償策略
 
 ### [TAG:BOOTSTRAP] 安裝阻塞與處理
 
