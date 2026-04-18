@@ -1,0 +1,47 @@
+* OTA closed-loop unit-gain buffer testbench
+
+.title OTA Buffer Testbench
+
+.param WN=20u
+.param WP=40u
+.param LCH=1u
+.param IBIAS=50u
+
+.subckt ota5 inp inn out vdd 0 params: WN=20u WP=40u LCH=1u IB=50u
+M1 out inp ns 0 nmos L={LCH} W={WN}
+M2 x   inn ns 0 nmos L={LCH} W={WN}
+M3 out x   vdd vdd pmos L={LCH} W={WP}
+M4 x   x   vdd vdd pmos L={LCH} W={WP}
+M5 ns  nb  0   0   nmos L={LCH} W={WN}
+IB1 vdd nb dc {IB}
+.ends ota5
+
+VDD vdd 0 3.3
+VIN in 0 dc 1.2 ac 1 sin(1.2 0.15 20k)
+
+XOTA in out out vdd 0 ota5 params: WN={WN} WP={WP} LCH={LCH} IB={IBIAS}
+
+RLOAD out 0 20k
+CLOAD out 0 2p
+
+.model nmos nmos level=1 vto=0.65 kp=220u lambda=0.03 gamma=0.4 phi=0.7
+.model pmos pmos level=1 vto=-0.7 kp=90u lambda=0.04 gamma=0.4 phi=0.7
+
+.control
+set noaskquit
+op
+print v(in) v(out)
+
+ac dec 50 10 100meg
+meas ac gain_1k find vdb(out) at=1k
+meas ac gain_1meg find vdb(out) at=1meg
+
+tran 0.05us 250us
+meas tran err_final param='v(in)-v(out)'
+meas tran vout_max max v(out)
+meas tran vout_min min v(out)
+write results/ota_buffer_tb.raw
+quit
+.endc
+
+.end

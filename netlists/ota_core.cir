@@ -1,0 +1,41 @@
+* Minimal transistor-level OTA core for workflow validation
+
+.title OTA Core
+
+.param WN=20u
+.param WP=40u
+.param LCH=1u
+.param IBIAS=40u
+
+VDD vdd 0 3.3
+VCM vcm 0 1.65
+VINP inp 0 dc 1.65 ac 0.5m
+VINN inn 0 dc 1.65 ac -0.5m
+IBIAS tail 0 dc {IBIAS}
+
+M1 out inp ns 0 nmos L={LCH} W={WN}
+M2 x   inn ns 0 nmos L={LCH} W={WN}
+M3 out out vdd vdd pmos L={LCH} W={WP}
+M4 x   out vdd vdd pmos L={LCH} W={WP}
+M5 ns  tail 0   0   nmos L={LCH} W={WN}
+
+RTAIL tail 0 1
+RLOAD out 0 1meg
+CLOAD out 0 200f
+
+.model nmos nmos level=1 vto=0.65 kp=220u lambda=0.03 gamma=0.4 phi=0.7
+.model pmos pmos level=1 vto=-0.7 kp=90u lambda=0.04 gamma=0.4 phi=0.7
+
+.control
+set noaskquit
+op
+print v(out) v(x) v(ns)
+
+ac dec 50 10 100meg
+meas ac gain_10k find vdb(out) at=10k
+meas ac gain_1meg find vdb(out) at=1meg
+write results/ota_core.raw
+quit
+.endc
+
+.end

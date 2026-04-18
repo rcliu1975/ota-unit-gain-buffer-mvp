@@ -1,0 +1,33 @@
+* Smoke test: pseudo-opamp voltage follower for ngspice batch flow
+
+.title Smoke Voltage Follower
+
+VDD vdd 0 5
+VIN in 0 dc 0.8 ac 1 sin(0.8 0.1 10k)
+
+* High-gain VCVS as a minimal op-amp stand-in.
+EERR nerr 0 in out 1e5
+RDOM nerr out 100k
+CDOM out 0 1p
+RLOAD out 0 10k
+CLOAD out 0 10p
+
+.control
+set noaskquit
+op
+print v(in) v(out)
+
+ac dec 40 10 100meg
+meas ac gain_1k find vdb(out) at=1k
+meas ac gain_1meg find vdb(out) at=1meg
+meas ac phase_1meg find vp(out) at=1meg
+
+tran 0.1us 500us
+meas tran vout_max max v(out)
+meas tran vout_min min v(out)
+meas tran vout_final find v(out) at=500us
+write results/smoke_voltage_follower.raw
+quit
+.endc
+
+.end
