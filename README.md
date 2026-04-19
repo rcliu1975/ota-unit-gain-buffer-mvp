@@ -197,6 +197,10 @@ scripts/install_ngspice_ubuntu.sh
   - 針對 Ubuntu / Debian 安裝 `ngspice`
   - 若不是 root，會透過 `sudo` 安裝
   - 用法：`scripts/install_ngspice_ubuntu.sh`
+- `scripts/install_waveform_viewer_ubuntu.sh`
+  - 針對 Ubuntu / Debian 安裝 waveform viewer
+  - 目前預設安裝 `gtkwave`
+  - 用法：`scripts/install_waveform_viewer_ubuntu.sh`
 
 ## 近期里程碑
 
